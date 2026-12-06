@@ -13,16 +13,18 @@ create table if not exists public.productos (
   created_at  timestamptz not null default now()
 );
 
+create index if not exists productos_user_id_idx on public.productos (user_id);
+
 alter table public.productos enable row level security;
 
 create policy "Ver mis productos" on public.productos
-  for select using (auth.uid() = user_id);
+  for select to authenticated using ((select auth.uid()) = user_id);
 
 create policy "Crear mis productos" on public.productos
-  for insert with check (auth.uid() = user_id);
+  for insert to authenticated with check ((select auth.uid()) = user_id);
 
 create policy "Editar mis productos" on public.productos
-  for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
 create policy "Borrar mis productos" on public.productos
-  for delete using (auth.uid() = user_id);
+  for delete to authenticated using ((select auth.uid()) = user_id);

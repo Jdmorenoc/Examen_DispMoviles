@@ -86,5 +86,8 @@ function traducirError(msg) {
   if (m.includes('already registered')) return 'Ya existe una cuenta con ese correo'
   if (m.includes('email not confirmed')) return 'Debes confirmar tu correo antes de entrar'
   if (m.includes('password should be')) return 'La contraseña debe tener al menos 6 caracteres'
+  if (m.includes('is invalid')) return 'Ese correo no es válido, usa un correo real'
+  if (m.includes('rate limit')) return 'Demasiados intentos, espera un momento e inténtalo de nuevo'
+  if (m.includes('not authorized')) return 'No se pudo enviar el correo de confirmación a esa dirección'
   return msg
 }
