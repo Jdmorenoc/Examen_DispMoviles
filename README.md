@@ -1,59 +1,62 @@
 # Examen Final – Dispositivos Móviles
 
-Aplicación web (pensada primero para móvil) con **login / registro** y un **CRUD de productos**.
-Hecha con **React + Vite** y lista para conectarse a **Supabase**.
+Aplicación móvil en **Flutter** con **login / registro** y un **CRUD de productos**,
+usando **Supabase** como base de datos y autenticación.
 
 **Integrantes**
 - Juan Diego Moreno Contreras – 0192230
 - Andrés Felipe Rojas Cañizares – 0192231
 
+## Funcionalidades
+
+- Inicio de sesión y registro con correo y contraseña (Supabase Auth), con validaciones y mensajes en español.
+- La sesión se mantiene al cerrar y abrir la app.
+- Pantalla de inicio con resumen: total de productos, unidades y valor del inventario.
+- Buscador por nombre o categoría y recarga deslizando hacia abajo.
+- **Crear** y **editar** productos en una hoja inferior con formulario validado.
+- **Eliminar** con diálogo de confirmación.
+- Cada usuario solo ve y modifica sus propios productos (políticas RLS en Supabase).
+
 ## Cómo ejecutarla
 
+Requisitos: Flutter 3.x (`flutter doctor` sin errores).
+
 ```bash
-npm install
-npm run dev
+flutter pub get
+flutter run            # en un emulador o celular conectado
+flutter run -d chrome  # para probarla en el navegador
 ```
 
-Abrir http://localhost:5173
+## Base de datos (Supabase)
 
-> Sin configurar nada, la app funciona en **modo local**: los usuarios y productos se guardan
-> en el navegador (localStorage). Sirve para probar el diseño mientras se configura la base de datos.
+El proyecto ya está conectado a un proyecto de Supabase. Los datos de conexión están en
+[`lib/config/supabase_config.dart`](lib/config/supabase_config.dart). La *publishable key* es pública
+por diseño; la seguridad la dan las políticas de la tabla.
 
-## Conectar Supabase (base de datos propia)
+Para usar otro proyecto de Supabase:
 
-1. Crear un proyecto en https://supabase.com
-2. Ir a **SQL Editor**, pegar el contenido de [`supabase/schema.sql`](supabase/schema.sql) y ejecutarlo.
-   Esto crea la tabla `productos` con seguridad por filas (cada usuario solo ve lo suyo).
-3. En **Project Settings → API** copiar la *Project URL* y la *anon public key*.
-4. Copiar `.env.example` como `.env` y llenar:
-   ```
-   VITE_SUPABASE_URL=https://xxxx.supabase.co
-   VITE_SUPABASE_ANON_KEY=eyJ...
-   ```
-5. Reiniciar `npm run dev`. La etiqueta "Modo local" desaparece y todo pasa a guardarse en Supabase.
+1. Crear el proyecto en https://supabase.com
+2. En **SQL Editor**, ejecutar [`supabase/schema.sql`](supabase/schema.sql) (crea la tabla `productos` y sus políticas).
+3. Copiar la *Project URL* y la *publishable key* (Project Settings → API) en `lib/config/supabase_config.dart`.
 
-> Por defecto Supabase pide confirmar el correo al registrarse. Para el examen se puede desactivar en
-> **Authentication → Providers → Email → Confirm email**.
+> Para que cualquiera pueda registrarse sin confirmar el correo, desactivar
+> **Authentication → Sign In / Providers → Email → Confirm email**.
 
 ## Estructura
 
 ```
-src/
-├── App.jsx                  # Decide si mostrar el login o el panel
-├── styles.css               # Todos los estilos
-├── components/
-│   ├── Login.jsx            # Login y registro
-│   ├── Dashboard.jsx        # Panel con estadísticas, búsqueda y lista (Read)
-│   ├── ProductForm.jsx      # Modal para crear / editar (Create / Update)
-│   ├── ConfirmDialog.jsx    # Confirmación para eliminar (Delete)
-│   └── Icon.jsx             # Iconos SVG
-└── services/
-    ├── supabaseClient.js    # Crea el cliente si hay variables en .env
-    ├── authService.js       # registrar, iniciarSesion, cerrarSesion, obtenerUsuarioActual
-    └── productService.js    # listar, crear, actualizar, eliminar productos
+lib/
+├── main.dart                    # Inicia Supabase y decide entre login e inicio
+├── config/supabase_config.dart  # URL y clave del proyecto
+├── theme/app_theme.dart         # Colores, fuente (Poppins) y estilos
+├── models/producto.dart         # Modelo Producto
+├── services/
+│   ├── auth_service.dart        # Registro, login, logout
+│   └── producto_service.dart    # listar, crear, actualizar, eliminar
+├── screens/
+│   ├── login_screen.dart        # Login y registro
+│   └── home_screen.dart         # Inicio con resumen, búsqueda y lista (CRUD)
+└── widgets/                     # Tarjeta de producto, formulario, botones, etc.
 supabase/
-└── schema.sql               # Tabla y políticas para Supabase
+└── schema.sql                   # Tabla y políticas
 ```
-
-Toda la conexión a datos está en `src/services/`. Los componentes no saben si se usa Supabase o el
-modo local, así que para cambiar de base de datos solo hay que tocar esos archivos.
